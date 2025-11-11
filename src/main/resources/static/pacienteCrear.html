@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Alta de Paciente</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+</head>
+<body>
+<div class="container py-4">
+    <nav class="navbar navbar-expand-lg bg-body-tertiary rounded mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">Clínica</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Gestión Pacientes</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="pacienteLista.html">Listado</a></li>
+                            <li><a class="dropdown-item active" href="pacienteCrear.html">Alta</a></li>
+                            <li><a class="dropdown-item" href="pacienteActualizar.html">Actualizar</a></li>
+                            <li><a class="dropdown-item" href="pacienteEliminar.html">Eliminar</a></li>
+                            <li><a class="dropdown-item" href="pacienteBuscar.html">Buscar</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Gestión Odontólogos</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="odontologoLista.html">Listado</a></li>
+                            <li><a class="dropdown-item" href="odontologoCrear.html">Alta</a></li>
+                            <li><a class="dropdown-item" href="odontologoActualizar.html">Actualizar</a></li>
+                            <li><a class="dropdown-item" href="odontologoEliminar.html">Eliminar</a></li>
+                            <li><a class="dropdown-item" href="odontologoBuscar.html">Buscar</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Gestión Turnos</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="turnoLista.html">Listado</a></li>
+                            <li><a class="dropdown-item" href="turnoCrear.html">Alta</a></li>
+                            <li><a class="dropdown-item" href="turnoActualizar.html">Actualizar</a></li>
+                            <li><a class="dropdown-item" href="turnoEliminar.html">Eliminar</a></li>
+                            <li><a class="dropdown-item" href="turnoBuscar.html">Buscar</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <h1 class="h3 mb-3">Registrar nuevo paciente</h1>
+    <form id="add_new_paciente" class="row g-3">
+        <div class="col-md-6">
+            <label for="nombre" class="form-label">Nombre *</label>
+            <input type="text" class="form-control" id="nombre" required>
+        </div>
+        <div class="col-md-6">
+            <label for="apellido" class="form-label">Apellido *</label>
+            <input type="text" class="form-control" id="apellido" required>
+        </div>
+        <div class="col-md-6">
+            <label for="email" class="form-label">Email *</label>
+            <input type="email" class="form-control" id="email" required>
+        </div>
+        <div class="col-md-6">
+            <label for="numeroContacto" class="form-label">Número de contacto *</label>
+            <input type="tel" class="form-control" id="numeroContacto" required>
+        </div>
+        <div class="col-md-6">
+            <label for="fechaIngreso" class="form-label">Fecha ingreso *</label>
+            <input type="date" class="form-control" id="fechaIngreso" required>
+        </div>
+        <div class="col-12">
+            <h2 class="h5 mt-3">Domicilio</h2>
+        </div>
+        <div class="col-md-6">
+            <label for="domicilio_calle" class="form-label">Calle *</label>
+            <input type="text" class="form-control" id="domicilio_calle" required>
+        </div>
+        <div class="col-md-6">
+            <label for="domicilio_numero" class="form-label">Número *</label>
+            <input type="number" class="form-control" id="domicilio_numero" required>
+        </div>
+        <div class="col-md-6">
+            <label for="domicilio_localidad" class="form-label">Localidad *</label>
+            <input type="text" class="form-control" id="domicilio_localidad" required>
+        </div>
+        <div class="col-md-6">
+            <label for="domicilio_provincia" class="form-label">Provincia *</label>
+            <input type="text" class="form-control" id="domicilio_provincia" required>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <button type="reset" class="btn btn-outline-secondary ms-2">Limpiar</button>
+        </div>
+    </form>
+    <div id="response" class="alert mt-3" style="display:none"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<script type="module" src="/js/post_paciente.js"></script>
+</body>
+</html>

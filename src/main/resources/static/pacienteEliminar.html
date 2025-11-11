@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Eliminar Paciente</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+</head>
+<body>
+<div class="container py-4">
+    <nav class="navbar navbar-expand-lg bg-body-tertiary rounded mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">Clínica</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Gestión Pacientes</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="pacienteLista.html">Listado</a></li>
+                            <li><a class="dropdown-item" href="pacienteCrear.html">Alta</a></li>
+                            <li><a class="dropdown-item" href="pacienteActualizar.html">Actualizar</a></li>
+                            <li><a class="dropdown-item active" href="pacienteEliminar.html">Eliminar</a></li>
+                            <li><a class="dropdown-item" href="pacienteBuscar.html">Buscar</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Gestión Odontólogos</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="odontologoLista.html">Listado</a></li>
+                            <li><a class="dropdown-item" href="odontologoCrear.html">Alta</a></li>
+                            <li><a class="dropdown-item" href="odontologoActualizar.html">Actualizar</a></li>
+                            <li><a class="dropdown-item" href="odontologoEliminar.html">Eliminar</a></li>
+                            <li><a class="dropdown-item" href="odontologoBuscar.html">Buscar</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Gestión Turnos</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="turnoLista.html">Listado</a></li>
+                            <li><a class="dropdown-item" href="turnoCrear.html">Alta</a></li>
+                            <li><a class="dropdown-item" href="turnoActualizar.html">Actualizar</a></li>
+                            <li><a class="dropdown-item" href="turnoEliminar.html">Eliminar</a></li>
+                            <li><a class="dropdown-item" href="turnoBuscar.html">Buscar</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <h1 class="h3 mb-3">Eliminar paciente</h1>
+    <p class="text-muted">Ingresá el ID del paciente que deseás eliminar. Esta acción es permanente.</p>
+
+    <form id="delete_paciente_form" class="row g-3 col-md-6">
+        <div class="col-12">
+            <label for="delete_id" class="form-label">ID del paciente *</label>
+            <input type="number" class="form-control" id="delete_id" required>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-danger">Eliminar</button>
+            <button type="reset" class="btn btn-outline-secondary ms-2">Limpiar</button>
+        </div>
+    </form>
+    <div id="response" class="alert mt-3" style="display:none"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<script type="module" src="/js/delete_paciente.js"></script>
+</body>
+</html>

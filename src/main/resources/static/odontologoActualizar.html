@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Actualizar Odontólogo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+</head>
+<body>
+<div class="container py-4">
+    <nav class="navbar navbar-expand-lg bg-body-tertiary rounded mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">Clínica</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Gestión Pacientes</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="pacienteLista.html">Listado</a></li>
+                            <li><a class="dropdown-item" href="pacienteCrear.html">Alta</a></li>
+                            <li><a class="dropdown-item" href="pacienteActualizar.html">Actualizar</a></li>
+                            <li><a class="dropdown-item" href="pacienteEliminar.html">Eliminar</a></li>
+                            <li><a class="dropdown-item" href="pacienteBuscar.html">Buscar</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Gestión Odontólogos</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="odontologoLista.html">Listado</a></li>
+                            <li><a class="dropdown-item" href="odontologoCrear.html">Alta</a></li>
+                            <li><a class="dropdown-item active" href="odontologoActualizar.html">Actualizar</a></li>
+                            <li><a class="dropdown-item" href="odontologoEliminar.html">Eliminar</a></li>
+                            <li><a class="dropdown-item" href="odontologoBuscar.html">Buscar</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Gestión Turnos</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="turnoLista.html">Listado</a></li>
+                            <li><a class="dropdown-item" href="turnoCrear.html">Alta</a></li>
+                            <li><a class="dropdown-item" href="turnoActualizar.html">Actualizar</a></li>
+                            <li><a class="dropdown-item" href="turnoEliminar.html">Eliminar</a></li>
+                            <li><a class="dropdown-item" href="turnoBuscar.html">Buscar</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <h1 class="h3 mb-4">Actualizar datos de un odontólogo</h1>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <form id="buscar_por_id_form" class="card card-body shadow-sm">
+                <h2 class="h5">Buscar por ID</h2>
+                <div class="mb-3">
+                    <label for="buscar_id" class="form-label">ID</label>
+                    <input type="number" class="form-control" id="buscar_id" required>
+                </div>
+                <button type="submit" class="btn btn-outline-primary">Buscar</button>
+            </form>
+        </div>
+        <div class="col-md-6">
+            <form id="buscar_por_matricula_form" class="card card-body shadow-sm">
+                <h2 class="h5">Buscar por matrícula</h2>
+                <div class="mb-3">
+                    <label for="buscar_matricula" class="form-label">Matrícula</label>
+                    <input type="text" class="form-control" id="buscar_matricula" required>
+                </div>
+                <button type="submit" class="btn btn-outline-primary">Buscar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="panel_edicion" class="card card-body shadow-sm d-none">
+        <h2 class="h5">Editar información</h2>
+        <form id="update_odontologo_form" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">ID</label>
+                <input type="text" class="form-control" id="odontologo_id" readonly>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Nombre *</label>
+                <input type="text" class="form-control" id="odontologo_nombre" required>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label">Apellido *</label>
+                <input type="text" class="form-control" id="odontologo_apellido" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Matrícula *</label>
+                <input type="text" class="form-control" id="odontologo_matricula" required>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-success">Guardar cambios</button>
+                <button type="button" class="btn btn-outline-secondary ms-2" id="cancelar_edicion">Cancelar</button>
+            </div>
+        </form>
+        <div id="response" class="alert mt-3 d-none"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<script type="module" src="/js/update_odontologo.js"></script>
+</body>
+</html>

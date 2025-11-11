@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>Lista de Pacientes</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Bootstrap 5 CSS -->
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+            crossorigin="anonymous"
+    />
+</head>
+<body>
+<div class="container py-3">
+    <nav class="navbar navbar-expand-lg bg-body-tertiary rounded mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">Clínica</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Inicio</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            Gestión Pacientes
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item active" href="pacienteLista.html">Listado</a></li>
+                            <li><a class="dropdown-item" href="pacienteCrear.html">Alta</a></li>
+                            <li><a class="dropdown-item" href="pacienteActualizar.html">Actualizar</a></li>
+                            <li><a class="dropdown-item" href="pacienteEliminar.html">Eliminar</a></li>
+                            <li><a class="dropdown-item" href="pacienteBuscar.html">Buscar</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            Gestión Odontólogos
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="odontologoLista.html">Listado</a></li>
+                            <li><a class="dropdown-item" href="odontologoCrear.html">Alta</a></li>
+                            <li><a class="dropdown-item" href="odontologoActualizar.html">Actualizar</a></li>
+                            <li><a class="dropdown-item" href="odontologoEliminar.html">Eliminar</a></li>
+                            <li><a class="dropdown-item" href="odontologoBuscar.html">Buscar</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            Gestión Turnos
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="turnoLista.html">Listado</a></li>
+                            <li><a class="dropdown-item" href="turnoCrear.html">Alta</a></li>
+                            <li><a class="dropdown-item" href="turnoActualizar.html">Actualizar</a></li>
+                            <li><a class="dropdown-item" href="turnoEliminar.html">Eliminar</a></li>
+                            <li><a class="dropdown-item" href="turnoBuscar.html">Buscar</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section id="div_paciente_table">
+        <h1 class="h3 mb-3">Lista de Pacientes</h1>
+        <div class="table-responsive col-md-10">
+            <table id="pacienteTable" class="table table-striped align-middle">
+                <thead>
+                <tr>
+                    <th style="width: 110px">Id</th>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th style="width: 140px">Acciones</th>
+                </tr>
+                </thead>
+                <tbody id="pacienteTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="row mt-4">
+        <div class="col-md-6" id="div_paciente_updating"
+             style="display:none; background-color:#e6fffa; padding:10px; border-radius:6px">
+            <h2 class="h5 mb-3">Editar paciente</h2>
+            <form id="update_paciente_form">
+                <div class="mb-2">
+                    <label class="form-label">Id</label>
+                    <input type="text" class="form-control" id="paciente_id" readonly />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" class="form-control" id="paciente_nombre" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Apellido</label>
+                    <input type="text" class="form-control" id="paciente_apellido" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Modificar</button>
+                <button type="button" class="btn btn-outline-secondary ms-2" id="cancel_edit">Cancelar</button>
+            </form>
+            <div id="response" class="mt-2" style="display:none"></div>
+        </div>
+    </section>
+    <hr/>
+</div>
+
+<!-- Bootstrap 5 JS (bundle: incluye Popper) -->
+<script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        crossorigin="anonymous"></script>
+
+<!-- Tu JS -->
+<script type="module" src="/js/get_paciente.js"></script>
+</body>
+</html>
