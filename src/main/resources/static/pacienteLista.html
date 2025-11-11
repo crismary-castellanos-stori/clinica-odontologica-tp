@@ -76,38 +76,14 @@
             <table id="pacienteTable" class="table table-striped align-middle">
                 <thead>
                 <tr>
-                    <th style="width: 110px">Id</th>
+                    <th style="width: 90px">Id</th>
                     <th>Nombre</th>
                     <th>Apellido</th>
-                    <th style="width: 140px">Acciones</th>
+                    <th>Email</th>
                 </tr>
                 </thead>
                 <tbody id="pacienteTableBody"></tbody>
             </table>
-        </div>
-    </section>
-
-    <section class="row mt-4">
-        <div class="col-md-6" id="div_paciente_updating"
-             style="display:none; background-color:#e6fffa; padding:10px; border-radius:6px">
-            <h2 class="h5 mb-3">Editar paciente</h2>
-            <form id="update_paciente_form">
-                <div class="mb-2">
-                    <label class="form-label">Id</label>
-                    <input type="text" class="form-control" id="paciente_id" readonly />
-                </div>
-                <div class="mb-2">
-                    <label class="form-label">Nombre</label>
-                    <input type="text" class="form-control" id="paciente_nombre" required />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Apellido</label>
-                    <input type="text" class="form-control" id="paciente_apellido" required />
-                </div>
-                <button type="submit" class="btn btn-primary">Modificar</button>
-                <button type="button" class="btn btn-outline-secondary ms-2" id="cancel_edit">Cancelar</button>
-            </form>
-            <div id="response" class="mt-2" style="display:none"></div>
         </div>
     </section>
     <hr/>

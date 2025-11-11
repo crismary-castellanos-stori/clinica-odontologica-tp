@@ -1,5 +1,6 @@
 package com.clinicaOdontologica.UP.service;
 
+import com.clinicaOdontologica.UP.Exceptions.BadRequestException;
 import com.clinicaOdontologica.UP.entity.Paciente;
 import com.clinicaOdontologica.UP.repository.PacienteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +17,7 @@ public class PacienteService {
     public Paciente guardarPaciente(Paciente paciente) {
         pacienteRepository.findByEmail(paciente.getEmail())
                 .ifPresent(existing -> {
-                    throw new IllegalArgumentException("Ya existe un paciente con ese email");
+                    throw new BadRequestException("Ya existe un paciente con ese email");
                 });
         return pacienteRepository.save(paciente);
     }
@@ -41,7 +42,7 @@ public class PacienteService {
         pacienteRepository.findByEmail(paciente.getEmail())
                 .ifPresent(existing -> {
                     if (!existing.getId().equals(paciente.getId())) {
-                        throw new IllegalArgumentException("Ya existe un paciente con ese email");
+                        throw new BadRequestException("Ya existe un paciente con ese email");
                     }
                 });
         pacienteRepository.save(paciente);

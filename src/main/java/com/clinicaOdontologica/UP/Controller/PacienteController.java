@@ -1,5 +1,6 @@
 package com.clinicaOdontologica.UP.Controller;
 
+import com.clinicaOdontologica.UP.Exceptions.BadRequestException;
 import com.clinicaOdontologica.UP.Exceptions.ResourceNotFoundException;
 import com.clinicaOdontologica.UP.entity.Paciente;
 import com.clinicaOdontologica.UP.service.PacienteService;
@@ -9,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/paciente")
@@ -29,99 +29,82 @@ public class PacienteController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Paciente> buscarPorId(@PathVariable Long id){
-        Optional<Paciente> pacienteBuscado = pacienteService.obtenerPaciente(id);
-        return pacienteBuscado.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        Paciente paciente = pacienteService.obtenerPaciente(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Paciente con id " + id + " no encontrado"));
+        return ResponseEntity.ok(paciente);
     }
 
     @GetMapping("/email/{email}")
-    public ResponseEntity<Optional<Paciente>> buscarPorEmail(@PathVariable String email) throws ResourceNotFoundException {
-        Optional<Paciente> pacienteBuscado = pacienteService.obtenerPacienteByEmail(email);
-
-        if(pacienteBuscado.isPresent()){
-            return ResponseEntity.ok(pacienteBuscado);
-        }
-        else{
-            throw new ResourceNotFoundException("Paciente no encontrado");
-        }
+    public ResponseEntity<Paciente> buscarPorEmail(@PathVariable String email) {
+        Paciente paciente = pacienteService.obtenerPacienteByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Paciente con email " + email + " no encontrado"));
+        return ResponseEntity.ok(paciente);
     }
 
     @PostMapping()
-    public ResponseEntity<?> guardar(@RequestBody Paciente paciente){
-        try {
-            // Validaciones básicas
-            if(paciente.getNombre() == null || paciente.getNombre().trim().isEmpty()){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("El nombre es obligatorio");
-            }
-            if(paciente.getApellido() == null || paciente.getApellido().trim().isEmpty()){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("El apellido es obligatorio");
-            }
-            if(paciente.getEmail() == null || paciente.getEmail().trim().isEmpty()){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("El email es obligatorio");
-            }
-            Optional<Paciente> existente = pacienteService.obtenerPacienteByEmail(paciente.getEmail());
-            if (existente.isPresent()) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("Ya existe un paciente registrado con ese email");
-            }
-            if(paciente.getFechaIngreso() == null){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("La fecha de ingreso es obligatoria");
-            }
-            if(paciente.getNumeroContacto() == null){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("El número de contacto es obligatorio");
-            }
-
-            Paciente pacienteGuardado = pacienteService.guardarPaciente(paciente);
-
-            if(pacienteGuardado != null){
-                return ResponseEntity.status(HttpStatus.CREATED).body(pacienteGuardado);
-            }
-            else {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("Error al guardar el paciente. Verifique los logs del servidor.");
-            }
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error: " + e.getMessage());
-        }
+    public ResponseEntity<Paciente> guardar(@RequestBody Paciente paciente){
+        validarCamposObligatorios(paciente);
+        validarEmailDisponible(paciente.getEmail());
+        Paciente pacienteGuardado = pacienteService.guardarPaciente(paciente);
+        return ResponseEntity.status(HttpStatus.CREATED).body(pacienteGuardado);
     }
 
     @PutMapping()
-    public ResponseEntity<Object> actualizar(@RequestBody Paciente paciente){
+    public ResponseEntity<Paciente> actualizar(@RequestBody Paciente paciente){
         if (paciente.getId() == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("El id del paciente es obligatorio para la actualización");
+            throw new BadRequestException("El id del paciente es obligatorio para la actualización");
         }
 
-        Optional<Paciente> pacienteBuscado = pacienteService.obtenerPaciente(paciente.getId());
-        if(pacienteBuscado.isPresent()){
-            try {
-                pacienteService.actualizarPaciente(paciente);
-                return ResponseEntity.ok(paciente);
-            } catch (IllegalArgumentException e) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-            }
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
+        pacienteService.obtenerPaciente(paciente.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Paciente con id " + paciente.getId() + " no encontrado"));
+
+        validarCamposObligatorios(paciente);
+        validarEmailDisponibleParaActualizacion(paciente);
+
+        pacienteService.actualizarPaciente(paciente);
+        return ResponseEntity.ok(paciente);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> eliminar(@PathVariable Long id){
-        Optional<Paciente> pacienteBuscado = pacienteService.obtenerPaciente(id);
-        if(pacienteBuscado.isPresent()){
-            pacienteService.eliminarPaciente(id);
-            return ResponseEntity.ok("Paciente eliminado correctamente");
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Paciente no encontrado");
+        pacienteService.obtenerPaciente(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Paciente con id " + id + " no encontrado"));
+
+        pacienteService.eliminarPaciente(id);
+        return ResponseEntity.ok("Paciente eliminado correctamente");
+    }
+
+    private void validarCamposObligatorios(Paciente paciente) {
+        if(paciente.getNombre() == null || paciente.getNombre().trim().isEmpty()){
+            throw new BadRequestException("El nombre es obligatorio");
         }
+        if(paciente.getApellido() == null || paciente.getApellido().trim().isEmpty()){
+            throw new BadRequestException("El apellido es obligatorio");
+        }
+        if(paciente.getEmail() == null || paciente.getEmail().trim().isEmpty()){
+            throw new BadRequestException("El email es obligatorio");
+        }
+        if(paciente.getFechaIngreso() == null){
+            throw new BadRequestException("La fecha de ingreso es obligatoria");
+        }
+        if(paciente.getNumeroContacto() == null){
+            throw new BadRequestException("El número de contacto es obligatorio");
+        }
+    }
+
+    private void validarEmailDisponible(String email) {
+        pacienteService.obtenerPacienteByEmail(email)
+                .ifPresent(existing -> {
+                    throw new BadRequestException("Ya existe un paciente registrado con ese email");
+                });
+    }
+
+    private void validarEmailDisponibleParaActualizacion(Paciente paciente) {
+        pacienteService.obtenerPacienteByEmail(paciente.getEmail())
+                .ifPresent(existing -> {
+                    if (!existing.getId().equals(paciente.getId())) {
+                        throw new BadRequestException("Ya existe un paciente registrado con ese email");
+                    }
+                });
     }
 }

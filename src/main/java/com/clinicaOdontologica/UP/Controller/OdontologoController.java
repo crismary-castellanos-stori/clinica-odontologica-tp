@@ -1,5 +1,7 @@
 package com.clinicaOdontologica.UP.Controller;
 
+import com.clinicaOdontologica.UP.Exceptions.BadRequestException;
+import com.clinicaOdontologica.UP.Exceptions.ResourceNotFoundException;
 import com.clinicaOdontologica.UP.entity.Odontologo;
 import com.clinicaOdontologica.UP.service.OdontologoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/odontologo")
@@ -28,106 +29,76 @@ public class OdontologoController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Odontologo> buscarPorId(@PathVariable Long id){
-        Optional<Odontologo> odontologoBuscado = odontologoService.obtenerOdontologo(id);
-        return odontologoBuscado.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        Odontologo odontologo = odontologoService.obtenerOdontologo(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Odontólogo con id " + id + " no encontrado"));
+        return ResponseEntity.ok(odontologo);
     }
 
     @GetMapping("/matricula/{matricula}")
     public ResponseEntity<Odontologo> buscarPorMatricula(@PathVariable String matricula){
-        Optional<Odontologo> odontologoBuscado = odontologoService.obtenerOdontologoPorMatricula(matricula);
-        return odontologoBuscado.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        Odontologo odontologo = odontologoService.obtenerOdontologoPorMatricula(matricula)
+                .orElseThrow(() -> new ResourceNotFoundException("Odontólogo con matrícula " + matricula + " no encontrado"));
+        return ResponseEntity.ok(odontologo);
     }
 
     @PostMapping()
-    public ResponseEntity<?> guardar(@RequestBody Odontologo odontologo){
-        try {
-            // Validaciones básicas
-            if(odontologo.getNombre() == null || odontologo.getNombre().trim().isEmpty()){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("El nombre es obligatorio");
-            }
-            if(odontologo.getApellido() == null || odontologo.getApellido().trim().isEmpty()){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("El apellido es obligatorio");
-            }
-            if(odontologo.getMatricula() == null || odontologo.getMatricula().trim().isEmpty()){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("La matrícula es obligatoria");
-            }
-
-            Optional<Odontologo> existente = odontologoService.obtenerOdontologoPorMatricula(odontologo.getMatricula());
-            if (existente.isPresent()) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("Ya existe un odontólogo registrado con esa matrícula");
-            }
-
-            Odontologo odontologoGuardado = odontologoService.guardarOdontologo(odontologo);
-            if(odontologoGuardado != null){
-                return ResponseEntity.status(HttpStatus.CREATED).body(odontologoGuardado);
-            }
-            else {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Error al guardar el odontólogo. Verifique los logs del servidor.");
-            }
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("Error: " + e.getMessage());
-        }
+    public ResponseEntity<Odontologo> guardar(@RequestBody Odontologo odontologo){
+        validarCamposObligatorios(odontologo);
+        asegurarMatriculaDisponible(odontologo.getMatricula());
+        Odontologo odontologoGuardado = odontologoService.guardarOdontologo(odontologo);
+        return ResponseEntity.status(HttpStatus.CREATED).body(odontologoGuardado);
     }
 
     @PutMapping()
-    public ResponseEntity<Object> actualizar(@RequestBody Odontologo odontologo){
-        try {
-            if (odontologo.getId() == null) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("El id del odontólogo es obligatorio para la actualización");
-            }
-
-            Optional<Odontologo> odontologoBuscado = odontologoService.obtenerOdontologo(odontologo.getId());
-            if(odontologoBuscado.isPresent()){
-                // Validaciones básicas
-                if(odontologo.getNombre() == null || odontologo.getNombre().trim().isEmpty()){
-                    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("El nombre es obligatorio");
-                }
-                if(odontologo.getApellido() == null || odontologo.getApellido().trim().isEmpty()){
-                    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("El apellido es obligatorio");
-                }
-                if(odontologo.getMatricula() == null || odontologo.getMatricula().trim().isEmpty()){
-                    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("La matrícula es obligatoria");
-                }
-
-                Optional<Odontologo> existente = odontologoService.obtenerOdontologoPorMatricula(odontologo.getMatricula());
-                if (existente.isPresent() && !existente.get().getId().equals(odontologo.getId())) {
-                    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                            .body("Ya existe un odontólogo registrado con esa matrícula");
-                }
-
-                odontologoService.actualizarOdontologo(odontologo);
-                return ResponseEntity.ok(odontologo);
-            }
-            else {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-            }
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("Error: " + e.getMessage());
+    public ResponseEntity<Odontologo> actualizar(@RequestBody Odontologo odontologo){
+        if (odontologo.getId() == null) {
+            throw new BadRequestException("El id del odontólogo es obligatorio para la actualización");
         }
+
+        odontologoService.obtenerOdontologo(odontologo.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Odontólogo con id " + odontologo.getId() + " no encontrado"));
+
+        validarCamposObligatorios(odontologo);
+        asegurarMatriculaDisponibleParaActualizacion(odontologo);
+
+        odontologoService.actualizarOdontologo(odontologo);
+        return ResponseEntity.ok(odontologo);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> eliminar(@PathVariable Long id){
-        Optional<Odontologo> odontologoBuscado = odontologoService.obtenerOdontologo(id);
-        if(odontologoBuscado.isPresent()){
-            odontologoService.eliminarOdontologo(id);
-            return ResponseEntity.ok("Odontólogo eliminado correctamente");
+        odontologoService.obtenerOdontologo(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Odontólogo con id " + id + " no encontrado"));
+
+        odontologoService.eliminarOdontologo(id);
+        return ResponseEntity.ok("Odontólogo eliminado correctamente");
+    }
+
+    private void validarCamposObligatorios(Odontologo odontologo) {
+        if(odontologo.getNombre() == null || odontologo.getNombre().trim().isEmpty()){
+            throw new BadRequestException("El nombre es obligatorio");
         }
-        else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Odontólogo no encontrado");
+        if(odontologo.getApellido() == null || odontologo.getApellido().trim().isEmpty()){
+            throw new BadRequestException("El apellido es obligatorio");
         }
+        if(odontologo.getMatricula() == null || odontologo.getMatricula().trim().isEmpty()){
+            throw new BadRequestException("La matrícula es obligatoria");
+        }
+    }
+
+    private void asegurarMatriculaDisponible(String matricula) {
+        odontologoService.obtenerOdontologoPorMatricula(matricula)
+                .ifPresent(existing -> {
+                    throw new BadRequestException("Ya existe un odontólogo registrado con esa matrícula");
+                });
+    }
+
+    private void asegurarMatriculaDisponibleParaActualizacion(Odontologo odontologo) {
+        odontologoService.obtenerOdontologoPorMatricula(odontologo.getMatricula())
+                .ifPresent(existing -> {
+                    if (!existing.getId().equals(odontologo.getId())) {
+                        throw new BadRequestException("Ya existe un odontólogo registrado con esa matrícula");
+                    }
+                });
     }
 }

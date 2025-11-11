@@ -73,43 +73,10 @@
                     <th>Fecha y hora</th>
                     <th>Odontólogo</th>
                     <th>Paciente</th>
-                    <th style="width: 160px">Acciones</th>
                 </tr>
                 </thead>
                 <tbody id="turnoTableBody"></tbody>
             </table>
-        </div>
-    </section>
-
-    <section class="row mt-4">
-        <div class="col-md-6" id="div_turno_updating"
-             style="display:none; background-color:#f3f9ff; padding:10px; border-radius:6px">
-            <h2 class="h5 mb-3">Editar turno</h2>
-            <form id="update_turno_form">
-                <div class="row g-2">
-                    <div class="col-md-4">
-                        <label class="form-label">Id</label>
-                        <input type="text" class="form-control" id="turno_id" readonly />
-                    </div>
-                    <div class="col-md-8">
-                        <label class="form-label">Fecha y hora *</label>
-                        <input type="datetime-local" class="form-control" id="turno_fecha" required />
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Id Odontólogo *</label>
-                        <input type="number" class="form-control" id="turno_odontologo" required />
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Id Paciente *</label>
-                        <input type="number" class="form-control" id="turno_paciente" required />
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <button type="submit" class="btn btn-primary">Modificar</button>
-                    <button type="button" class="btn btn-outline-secondary ms-2" id="cancel_edit">Cancelar</button>
-                </div>
-            </form>
-            <div id="response" class="mt-2" style="display:none"></div>
         </div>
     </section>
     <hr/>
