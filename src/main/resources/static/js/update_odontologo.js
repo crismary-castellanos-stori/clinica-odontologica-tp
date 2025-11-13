@@ -67,13 +67,17 @@ window.addEventListener('load', () => {
   async function cargarOdontologo(url) {
     try {
       const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || `Error HTTP ${res.status}`);
+      }
       const data = await res.json();
       if (!data) throw new Error('No se encontró el odontólogo');
       odontologoActual = data;
       poblarFormulario(data);
       mostrarMensaje('Odontólogo listo para editar.', false);
     } catch (err) {
+      panelEdicion?.classList.add('d-none');
       mostrarMensaje(`No se pudo obtener el odontólogo: ${err.message}`, true);
     }
   }

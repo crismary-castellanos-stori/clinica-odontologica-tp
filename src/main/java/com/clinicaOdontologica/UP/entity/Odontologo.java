@@ -1,8 +1,12 @@
 package com.clinicaOdontologica.UP.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -18,6 +22,9 @@ public class Odontologo {
     private String apellido;
     @Column(unique = true, nullable = false)
     private String matricula;
+    @OneToMany(mappedBy = "odontologo",fetch = FetchType.LAZY)
+    @JsonIgnore
+    private Set<Turno> turnos= new HashSet<>();
 
     public Odontologo() {}
 

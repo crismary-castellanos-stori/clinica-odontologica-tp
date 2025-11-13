@@ -1,6 +1,9 @@
 window.addEventListener('load', () => {
   const form = document.querySelector('#delete_paciente_form');
   const responseBox = document.querySelector('#response');
+  const btnListar = document.querySelector('#listar_todos');
+  const tabla = document.querySelector('#paciente_resultado_tabla');
+  const tbody = document.querySelector('#paciente_resultado_body');
 
   if (!form) {
     console.warn('No se encontró el formulario #delete_paciente_form');
@@ -27,10 +30,57 @@ window.addEventListener('load', () => {
       }
       form.reset();
       mostrarMensaje(`Paciente #${id} eliminado.`, false);
+      // Recargar la tabla si está visible
+      if (tabla && tabla.style.display !== 'none') {
+        await listarTodos();
+      }
     } catch (err) {
       mostrarMensaje(`No se pudo eliminar: ${err.message}`, true);
     }
   });
+
+  btnListar?.addEventListener('click', async () => {
+    await listarTodos();
+  });
+
+  async function listarTodos() {
+    ocultarTabla();
+    try {
+      const res = await fetch('/paciente');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data) || data.length === 0) {
+        mostrarMensaje('No hay pacientes registrados.', true);
+        ocultarTabla();
+        return;
+      }
+      mostrarMensaje(`Se encontraron ${data.length} pacientes.`, false);
+      mostrarTabla(data);
+    } catch (err) {
+      mostrarMensaje(`Error: ${err.message}`, true);
+      ocultarTabla();
+    }
+  }
+
+  function mostrarTabla(pacientes) {
+    if (!tabla || !tbody) return;
+    tabla.style.display = 'block';
+    tbody.innerHTML = '';
+    pacientes.forEach((paciente) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${paciente.id ?? '-'}</td>
+        <td>${paciente.nombre ?? '-'}</td>
+        <td>${paciente.apellido ?? '-'}</td>
+        <td>${paciente.email ?? '-'}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function ocultarTabla() {
+    if (tabla) tabla.style.display = 'none';
+    if (tbody) tbody.innerHTML = '';
+  }
 
   function mostrarMensaje(texto, esError) {
     if (!responseBox) return;

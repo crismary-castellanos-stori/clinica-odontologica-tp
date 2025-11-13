@@ -59,12 +59,16 @@
             <input type="datetime-local" class="form-control" id="fecha" required>
         </div>
         <div class="col-md-6">
-            <label for="odontologo_id" class="form-label">Id Odontólogo *</label>
-            <input type="number" class="form-control" id="odontologo_id" required>
+            <label for="odontologo_id" class="form-label">Odontólogo *</label>
+            <select class="form-select" id="odontologo_id" required>
+                <option value="">Seleccionar odontólogo...</option>
+            </select>
         </div>
         <div class="col-md-6">
-            <label for="paciente_id" class="form-label">Id Paciente *</label>
-            <input type="number" class="form-control" id="paciente_id" required>
+            <label for="paciente_id" class="form-label">Paciente *</label>
+            <select class="form-select" id="paciente_id" required>
+                <option value="">Seleccionar paciente...</option>
+            </select>
         </div>
         <div class="col-12">
             <button type="submit" class="btn btn-primary">Guardar</button>

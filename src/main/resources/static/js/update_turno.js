@@ -21,12 +21,16 @@ window.addEventListener('load', () => {
     }
     try {
       const res = await fetch(`/turno/${encodeURIComponent(id)}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || `Error HTTP ${res.status}`);
+      }
       turnoActual = await res.json();
       poblarFormulario(turnoActual);
       mostrarMensaje(`Turno #${turnoActual.id} listo para editar.`, false);
       panel?.classList.remove('d-none');
     } catch (err) {
+      panel?.classList.add('d-none');
       mostrarMensaje(`No se pudo obtener el turno: ${err.message}`, true);
     }
   });

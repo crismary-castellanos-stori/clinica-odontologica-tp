@@ -67,13 +67,17 @@ window.addEventListener('load', () => {
   async function cargarPacientePorId(id) {
     try {
       const res = await fetch(`/paciente/${encodeURIComponent(id)}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || `Error HTTP ${res.status}`);
+      }
       const data = await res.json();
       if (!data) throw new Error('No se encontró el paciente');
       pacienteActual = data;
       poblarFormulario(data);
       mostrarMensaje(`Paciente #${data.id} listo para editar.`, false);
     } catch (err) {
+      panelEdicion?.classList.add('d-none');
       mostrarMensaje(`No se pudo obtener el paciente: ${err.message}`, true);
     }
   }
@@ -81,13 +85,17 @@ window.addEventListener('load', () => {
   async function cargarPacientePorEmail(email) {
     try {
       const res = await fetch(`/paciente/email/${encodeURIComponent(email)}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || `Error HTTP ${res.status}`);
+      }
       const data = await res.json();
       if (!data) throw new Error('No se encontró el paciente');
       pacienteActual = data;
       poblarFormulario(data);
       mostrarMensaje(`Paciente ${data.email} listo para editar.`, false);
     } catch (err) {
+      panelEdicion?.classList.add('d-none');
       mostrarMensaje(`No se pudo obtener el paciente: ${err.message}`, true);
     }
   }

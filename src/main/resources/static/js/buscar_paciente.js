@@ -2,64 +2,125 @@ window.addEventListener('load', () => {
   const formId = document.querySelector('#buscar_por_id_form');
   const formEmail = document.querySelector('#buscar_por_email_form');
   const resultado = document.querySelector('#resultado_busqueda');
+  const infoPaciente = document.querySelector('#info_paciente');
+  const listaTurnos = document.querySelector('#lista_turnos');
 
   formId?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const id = document.querySelector('#buscar_id')?.value.trim();
     if (!id) {
-      mostrarResultado('Ingresá un ID válido.', true);
+      mostrarError('Ingresá un ID válido.');
       return;
     }
-    await buscar(`/paciente/${encodeURIComponent(id)}`);
+    await buscarPorId(id);
   });
 
   formEmail?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const email = document.querySelector('#buscar_email')?.value.trim();
     if (!email) {
-      mostrarResultado('Ingresá un email válido.', true);
+      mostrarError('Ingresá un email válido.');
       return;
     }
-    await buscar(`/paciente/email/${encodeURIComponent(email)}`);
+    await buscarPorEmail(email);
   });
 
-  async function buscar(url) {
+  async function buscarPorId(id) {
     try {
-      const res = await fetch(url);
+      // Primero buscar el paciente básico
+      const resPaciente = await fetch(`/paciente/${encodeURIComponent(id)}`);
+      if (!resPaciente.ok) {
+        const text = await resPaciente.text();
+        throw new Error(text || `Error HTTP ${resPaciente.status}`);
+      }
+      const paciente = await resPaciente.json();
+      
+      // Luego obtener el detalle con turnos
+      await mostrarDetalleCompleto(paciente.id);
+    } catch (err) {
+      mostrarError(`Error: ${err.message}`);
+    }
+  }
+
+  async function buscarPorEmail(email) {
+    try {
+      const res = await fetch(`/paciente/email/${encodeURIComponent(email)}`);
       if (!res.ok) {
         const text = await res.text();
         throw new Error(text || `Error HTTP ${res.status}`);
       }
       const paciente = await res.json();
-      if (!paciente) {
-        mostrarResultado('No se encontró el paciente.', true);
-        return;
-      }
-      mostrarResultado(formatearPaciente(paciente), false);
+      await mostrarDetalleCompleto(paciente.id);
     } catch (err) {
-      mostrarResultado(`Error: ${err.message}`, true);
+      mostrarError(`Error: ${err.message}`);
     }
   }
 
-  function formatearPaciente(p) {
-    const domicilio = p.domicilio
-      ? `${p.domicilio.calle ?? ''} ${p.domicilio.numero ?? ''} - ${p.domicilio.localidad ?? ''}, ${p.domicilio.provincia ?? ''}`.trim()
-      : 'Sin domicilio registrado';
-
-    return (
-      `ID: ${p.id ?? '-'}\n` +
-      `Nombre: ${p.nombre ?? ''} ${p.apellido ?? ''}\n` +
-      `Email: ${p.email ?? ''}\n` +
-      `Teléfono: ${p.numeroContacto ?? ''}\n` +
-      `Fecha ingreso: ${p.fechaIngreso ?? ''}\n` +
-      `Domicilio: ${domicilio}`
-    );
+  async function mostrarDetalleCompleto(id) {
+    try {
+      const res = await fetch(`/paciente/${encodeURIComponent(id)}/detalle`);
+      if (!res.ok) {
+        throw new Error(`Error HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      mostrarPacienteConTurnos(data);
+    } catch (err) {
+      mostrarError(`Error al obtener detalles: ${err.message}`);
+    }
   }
 
-  function mostrarResultado(texto, esError) {
-    if (!resultado) return;
-    resultado.textContent = texto;
-    resultado.className = esError ? 'alert alert-warning' : 'alert alert-info';
-    resultado.style.whiteSpace = 'pre-wrap';
+  function mostrarPacienteConTurnos(data) {
+    const paciente = data.paciente;
+    const turnos = data.turnos || [];
+    
+    const domicilio = paciente.domicilio
+      ? `${paciente.domicilio.calle ?? ''} ${paciente.domicilio.numero ?? ''} - ${paciente.domicilio.localidad ?? ''}, ${paciente.domicilio.provincia ?? ''}`.trim()
+      : 'Sin domicilio registrado';
+
+    if (infoPaciente) {
+      infoPaciente.innerHTML = `
+        <p><strong>ID:</strong> ${paciente.id ?? '-'}</p>
+        <p><strong>Nombre:</strong> ${paciente.nombre ?? ''} ${paciente.apellido ?? ''}</p>
+        <p><strong>Email:</strong> ${paciente.email ?? ''}</p>
+        <p><strong>Teléfono:</strong> ${paciente.numeroContacto ?? ''}</p>
+        <p><strong>Fecha ingreso:</strong> ${paciente.fechaIngreso ?? ''}</p>
+        <p><strong>Domicilio:</strong> ${domicilio}</p>
+      `;
+    }
+
+    if (listaTurnos) {
+      if (turnos.length === 0) {
+        listaTurnos.innerHTML = '<p class="text-muted mb-0">Este paciente no tiene turnos registrados.</p>';
+      } else {
+        let html = `<p class="mb-2"><strong>Total de turnos:</strong> ${data.cantidadTurnos}</p>`;
+        html += '<div class="table-responsive"><table class="table table-sm table-striped"><thead><tr><th>ID</th><th>Fecha</th><th>Odontólogo</th></tr></thead><tbody>';
+        
+        turnos.forEach(turno => {
+          const fecha = turno.fecha ? new Date(turno.fecha).toLocaleString() : '-';
+          const odontologo = turno.odontologo 
+            ? `${turno.odontologo.nombre ?? ''} ${turno.odontologo.apellido ?? ''}`.trim() 
+            : '-';
+          html += `<tr><td>${turno.id ?? '-'}</td><td>${fecha}</td><td>${odontologo}</td></tr>`;
+        });
+        
+        html += '</tbody></table></div>';
+        listaTurnos.innerHTML = html;
+      }
+    }
+
+    if (resultado) {
+      resultado.style.display = 'block';
+      resultado.className = 'card card-body shadow-sm mt-4';
+    }
+  }
+
+  function mostrarError(mensaje) {
+    if (resultado) {
+      resultado.style.display = 'block';
+      resultado.className = 'alert alert-warning mt-4';
+      resultado.innerHTML = `<strong>Error:</strong> ${mensaje}`;
+    }
+    if (infoPaciente) infoPaciente.innerHTML = '';
+    if (listaTurnos) listaTurnos.innerHTML = '';
   }
 });

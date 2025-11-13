@@ -37,4 +37,12 @@ public class TurnoService {
     public void actualizarTurno(Turno turno) {
         turnoRepository.save(turno);
     }
+
+    public List<Turno> obtenerTurnosPorPaciente(Long pacienteId) {
+        return turnoRepository.findByPacienteId(pacienteId);
+    }
+
+    public List<Turno> obtenerTurnosPorOdontologo(Long odontologoId) {
+        return turnoRepository.findByOdontologoId(odontologoId);
+    }
 }

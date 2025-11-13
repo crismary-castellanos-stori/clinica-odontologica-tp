@@ -1,5 +1,6 @@
 package com.clinicaOdontologica.UP.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -9,6 +10,8 @@ import jakarta.persistence.*;
 
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 
 @Setter
@@ -32,6 +35,9 @@ public class Paciente {
     private Domicilio domicilio;
     @Column
     private String email;
+    @OneToMany(mappedBy = "paciente",fetch = FetchType.LAZY)
+    @JsonIgnore
+    private Set<Turno> turnos= new HashSet<>();
 
 
     public Paciente(Long id, String nombre, String apellido, Integer numeroContacto, LocalDate fechaIngreso, Domicilio domicilio, String email) {

@@ -2,6 +2,7 @@ package com.clinicaOdontologica.UP.Controller;
 
 import com.clinicaOdontologica.UP.Exceptions.BadRequestException;
 import com.clinicaOdontologica.UP.Exceptions.ResourceNotFoundException;
+import com.clinicaOdontologica.UP.Exceptions.ValidationException;
 import com.clinicaOdontologica.UP.entity.Odontologo;
 import com.clinicaOdontologica.UP.entity.Paciente;
 import com.clinicaOdontologica.UP.entity.Turno;
@@ -13,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -78,6 +80,9 @@ public class TurnoController {
     private void validarDatosBasicos(Turno turno) {
         if(turno.getFecha() == null){
             throw new BadRequestException("La fecha es obligatoria");
+        }
+        if(turno.getFecha().isBefore(LocalDateTime.now())){
+            throw new ValidationException("No se pueden crear turnos con fechas pasadas");
         }
         if(turno.getOdontologo() == null || turno.getOdontologo().getId() == null){
             throw new BadRequestException("El odontólogo es obligatorio y debe tener un ID");
