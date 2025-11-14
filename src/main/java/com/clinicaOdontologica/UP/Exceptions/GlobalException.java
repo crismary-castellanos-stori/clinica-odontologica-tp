@@ -23,7 +23,7 @@ public class GlobalException {
 
     @ExceptionHandler(ResourceConflictException.class)
     public ResponseEntity<String> tratamientoResourceConflictException(ResourceConflictException e){
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 
     @ExceptionHandler(ValidationException.class)

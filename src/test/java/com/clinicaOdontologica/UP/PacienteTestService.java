@@ -66,7 +66,7 @@ public class PacienteTestService {
 
         Paciente duplicado = crearPaciente("bart@fox.com");
 
-        assertThrows(IllegalArgumentException.class, () -> pacienteService.guardarPaciente(duplicado));
+        assertThrows(com.clinicaOdontologica.UP.Exceptions.ResourceConflictException.class, () -> pacienteService.guardarPaciente(duplicado));
     }
 
     @Test
