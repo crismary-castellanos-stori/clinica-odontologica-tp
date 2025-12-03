@@ -42,15 +42,15 @@ window.addEventListener('load', () => {
       return;
     }
 
+    const turnoId = turnoActual.id;
     const payload = {
-      id: turnoActual.id,
       fecha: inputFecha?.value || turnoActual.fecha,
-      odontologo: { id: Number(inputOdontologo?.value ?? turnoActual.odontologo?.id) },
-      paciente: { id: Number(inputPaciente?.value ?? turnoActual.paciente?.id) },
+      odontologoId: Number(inputOdontologo?.value ?? turnoActual.odontologo?.id),
+      pacienteId: Number(inputPaciente?.value ?? turnoActual.paciente?.id),
     };
 
     try {
-      const res = await fetch('/turno', {
+      const res = await fetch(`/turno?id=${turnoId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -59,7 +59,7 @@ window.addEventListener('load', () => {
         const text = await res.text();
         throw new Error(text || `HTTP ${res.status}`);
       }
-      mostrarMensaje(`Turno #${payload.id} actualizado.`, false);
+      mostrarMensaje(`Turno #${turnoId} actualizado.`, false);
     } catch (err) {
       mostrarMensaje(`No se pudo actualizar: ${err.message}`, true);
     }

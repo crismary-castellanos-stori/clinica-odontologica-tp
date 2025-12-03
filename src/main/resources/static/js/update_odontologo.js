@@ -35,14 +35,14 @@ window.addEventListener('load', () => {
     }
 
     const payload = {
-      id: odontologoActual.id,
       nombre: document.querySelector('#odontologo_nombre')?.value.trim() || '',
       apellido: document.querySelector('#odontologo_apellido')?.value.trim() || '',
       matricula: document.querySelector('#odontologo_matricula')?.value.trim() || '',
     };
 
+    const odontologoId = odontologoActual.id;
     try {
-      const res = await fetch('/odontologo', {
+      const res = await fetch(`/odontologo?id=${odontologoId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -51,7 +51,7 @@ window.addEventListener('load', () => {
         const text = await res.text();
         throw new Error(text || `Error HTTP ${res.status}`);
       }
-      mostrarMensaje(`Odontólogo #${payload.id} actualizado.`, false);
+      mostrarMensaje(`Odontólogo #${odontologoId} actualizado.`, false);
     } catch (err) {
       mostrarMensaje(`No se pudo actualizar: ${err.message}`, true);
     }

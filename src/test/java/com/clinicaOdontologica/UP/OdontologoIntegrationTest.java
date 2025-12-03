@@ -1,5 +1,6 @@
 package com.clinicaOdontologica.UP;
 
+import com.clinicaOdontologica.UP.dto.OdontologoRequestDTO;
 import com.clinicaOdontologica.UP.entity.Odontologo;
 import com.clinicaOdontologica.UP.service.OdontologoService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -78,7 +79,7 @@ public class OdontologoIntegrationTest {
         long ts = System.currentTimeMillis();
         String matriculaUnica = "MAT-NEW-" + ts;
 
-        Odontologo nuevo = new Odontologo("Ana", "Lopez", matriculaUnica);
+        OdontologoRequestDTO nuevo = new OdontologoRequestDTO("Ana", "Lopez", matriculaUnica);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/odontologo")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -94,7 +95,7 @@ public class OdontologoIntegrationTest {
     public void crearOdontologo_sinNombre() throws Exception {
         long ts = System.currentTimeMillis();
         String matriculaUnica = "MAT-SINNOMBRE-" + ts;
-        Odontologo invalido = new Odontologo(null, "Perez", matriculaUnica);
+        OdontologoRequestDTO invalido = new OdontologoRequestDTO(null, "Perez", matriculaUnica);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/odontologo")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -106,7 +107,7 @@ public class OdontologoIntegrationTest {
 
     @Test
     public void crearOdontologo_sinMatricula() throws Exception {
-        Odontologo invalido = new Odontologo("Ana", "Lopez", null);
+        OdontologoRequestDTO invalido = new OdontologoRequestDTO("Ana", "Lopez", null);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/odontologo")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -120,7 +121,7 @@ public class OdontologoIntegrationTest {
     public void crearOdontologo_matriculaDuplicada() throws Exception {
         cargaDatos();
 
-        Odontologo duplicado = new Odontologo("Otro", "Doctor", odontologo.getMatricula());
+        OdontologoRequestDTO duplicado = new OdontologoRequestDTO("Otro", "Doctor", odontologo.getMatricula());
 
         mockMvc.perform(MockMvcRequestBuilders.post("/odontologo")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -134,11 +135,15 @@ public class OdontologoIntegrationTest {
     public void actualizarOdontologo_ok() throws Exception {
         cargaDatos();
 
-        odontologo.setApellido("Conti Jr.");
+        OdontologoRequestDTO odontologoDTO = new OdontologoRequestDTO(
+                odontologo.getNombre(),
+                "Conti Jr.",
+                odontologo.getMatricula()
+        );
 
-        mockMvc.perform(MockMvcRequestBuilders.put("/odontologo")
+        mockMvc.perform(MockMvcRequestBuilders.put("/odontologo?id=" + odontologo.getId())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(odontologo)))
+                        .content(objectMapper.writeValueAsString(odontologoDTO)))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.apellido").value("Conti Jr."));
@@ -148,15 +153,14 @@ public class OdontologoIntegrationTest {
     public void actualizarOdontologo_sinId() throws Exception {
         long ts = System.currentTimeMillis();
         String matriculaUnica = "MAT-SINID-" + ts;
-        Odontologo sinId = new Odontologo("Juan", "Perez", matriculaUnica);
-        // id nulo
+        OdontologoRequestDTO sinId = new OdontologoRequestDTO("Juan", "Perez", matriculaUnica);
 
         mockMvc.perform(MockMvcRequestBuilders.put("/odontologo")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(sinId)))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andExpect(MockMvcResultMatchers.content().string("El id del odontólogo es obligatorio para la actualización"));
+                .andExpect(MockMvcResultMatchers.content().string("El id del odontólogo es obligatorio para la actualización. Envíelo como query parameter: ?id=1"));
     }
 
     @Test

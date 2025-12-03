@@ -1,5 +1,7 @@
 package com.clinicaOdontologica.UP;
 
+import com.clinicaOdontologica.UP.dto.DomicilioRequestDTO;
+import com.clinicaOdontologica.UP.dto.PacienteRequestDTO;
 import com.clinicaOdontologica.UP.entity.Domicilio;
 import com.clinicaOdontologica.UP.entity.Paciente;
 import com.clinicaOdontologica.UP.service.PacienteService;
@@ -83,9 +85,9 @@ public class PacienteIntegrationTest {
         long ts = System.currentTimeMillis();
         String emailUnico = "marge" + ts + "@test.com";
 
-        Domicilio domicilio = new Domicilio("Calle Falsa", 123, "CABA", "Buenos Aires");
-        Paciente nuevo = new Paciente("Marge", "Simpson", 222222222,
-                LocalDate.of(2024, 5, 1), domicilio, emailUnico);
+        DomicilioRequestDTO domicilioDTO = new DomicilioRequestDTO("Calle Falsa", 123, "CABA", "Buenos Aires");
+        PacienteRequestDTO nuevo = new PacienteRequestDTO("Marge", "Simpson", 222222222,
+                LocalDate.of(2024, 5, 1), domicilioDTO, emailUnico);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/paciente")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -100,9 +102,9 @@ public class PacienteIntegrationTest {
     public void crearPaciente_sinNombre() throws Exception {
         long ts = System.currentTimeMillis();
         String emailUnico = "noname" + ts + "@test.com";
-        Domicilio domicilio = new Domicilio("Calle Falsa", 456, "CABA", "Buenos Aires");
-        Paciente invalido = new Paciente(null, "Perez", 333333333,
-                LocalDate.of(2024, 1, 1), domicilio, emailUnico);
+        DomicilioRequestDTO domicilioDTO = new DomicilioRequestDTO("Calle Falsa", 456, "CABA", "Buenos Aires");
+        PacienteRequestDTO invalido = new PacienteRequestDTO(null, "Perez", 333333333,
+                LocalDate.of(2024, 1, 1), domicilioDTO, emailUnico);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/paciente")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -117,9 +119,9 @@ public class PacienteIntegrationTest {
         cargaDatos();
 
         // Reutilizamos mismo email del paciente cargado
-        Domicilio domicilio = new Domicilio("Otra Calle", 999, "CABA", "Buenos Aires");
-        Paciente duplicado = new Paciente("Otro", "Paciente", 444444444,
-                LocalDate.of(2024, 2, 2), domicilio, paciente.getEmail());
+        DomicilioRequestDTO domicilioDTO = new DomicilioRequestDTO("Otra Calle", 999, "CABA", "Buenos Aires");
+        PacienteRequestDTO duplicado = new PacienteRequestDTO("Otro", "Paciente", 444444444,
+                LocalDate.of(2024, 2, 2), domicilioDTO, paciente.getEmail());
 
         mockMvc.perform(MockMvcRequestBuilders.post("/paciente")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -133,11 +135,24 @@ public class PacienteIntegrationTest {
     public void actualizarPaciente_ok() throws Exception {
         cargaDatos();
 
-        paciente.setNombre("Homero J.");
+        DomicilioRequestDTO domicilioDTO = new DomicilioRequestDTO(
+                paciente.getDomicilio().getCalle(),
+                paciente.getDomicilio().getNumero(),
+                paciente.getDomicilio().getLocalidad(),
+                paciente.getDomicilio().getProvincia()
+        );
+        PacienteRequestDTO pacienteDTO = new PacienteRequestDTO(
+                "Homero J.",
+                paciente.getApellido(),
+                paciente.getNumeroContacto(),
+                paciente.getFechaIngreso(),
+                domicilioDTO,
+                paciente.getEmail()
+        );
 
-        mockMvc.perform(MockMvcRequestBuilders.put("/paciente")
+        mockMvc.perform(MockMvcRequestBuilders.put("/paciente?id=" + paciente.getId())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(paciente)))
+                        .content(objectMapper.writeValueAsString(pacienteDTO)))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.nombre").value("Homero J."));
@@ -147,17 +162,16 @@ public class PacienteIntegrationTest {
     public void actualizarPaciente_sinId() throws Exception {
         long ts = System.currentTimeMillis();
         String emailUnico = "sinid" + ts + "@test.com";
-        Domicilio domicilio = new Domicilio("Calle Falsa", 555, "CABA", "Buenos Aires");
-        Paciente sinId = new Paciente("Lisa", "Simpson", 555555555,
-                LocalDate.of(2024, 3, 3), domicilio, emailUnico);
-        // id nulo por diseño del constructor
+        DomicilioRequestDTO domicilioDTO = new DomicilioRequestDTO("Calle Falsa", 555, "CABA", "Buenos Aires");
+        PacienteRequestDTO sinId = new PacienteRequestDTO("Lisa", "Simpson", 555555555,
+                LocalDate.of(2024, 3, 3), domicilioDTO, emailUnico);
 
         mockMvc.perform(MockMvcRequestBuilders.put("/paciente")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(sinId)))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andExpect(MockMvcResultMatchers.content().string("El id del paciente es obligatorio para la actualización"));
+                .andExpect(MockMvcResultMatchers.content().string("El id del paciente es obligatorio para la actualización. Envíelo como query parameter: ?id=1"));
     }
 
     @Test

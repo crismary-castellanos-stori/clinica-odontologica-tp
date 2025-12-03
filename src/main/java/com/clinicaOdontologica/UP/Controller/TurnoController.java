@@ -3,6 +3,9 @@ package com.clinicaOdontologica.UP.Controller;
 import com.clinicaOdontologica.UP.Exceptions.BadRequestException;
 import com.clinicaOdontologica.UP.Exceptions.ResourceNotFoundException;
 import com.clinicaOdontologica.UP.Exceptions.ValidationException;
+import com.clinicaOdontologica.UP.dto.TurnoRequestDTO;
+import com.clinicaOdontologica.UP.dto.TurnoResponseDTO;
+import com.clinicaOdontologica.UP.dto.mapper.TurnoMapper;
 import com.clinicaOdontologica.UP.entity.Odontologo;
 import com.clinicaOdontologica.UP.entity.Paciente;
 import com.clinicaOdontologica.UP.entity.Turno;
@@ -16,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/turno")
@@ -24,48 +28,71 @@ public class TurnoController {
     private final TurnoService turnoService;
     private final OdontologoService odontologoService;
     private final PacienteService pacienteService;
+    private final TurnoMapper turnoMapper;
 
     @Autowired
-    public TurnoController(TurnoService turnoService, OdontologoService odontologoService, PacienteService pacienteService) {
+    public TurnoController(TurnoService turnoService, OdontologoService odontologoService, 
+                          PacienteService pacienteService, TurnoMapper turnoMapper) {
         this.turnoService = turnoService;
         this.odontologoService = odontologoService;
         this.pacienteService = pacienteService;
+        this.turnoMapper = turnoMapper;
     }
 
     @GetMapping()
-    public ResponseEntity<List<Turno>> buscarTodos(){
-        return ResponseEntity.ok(turnoService.obtenerTurnos());
+    public ResponseEntity<List<TurnoResponseDTO>> buscarTodos(){
+        List<TurnoResponseDTO> turnosDTO = turnoService.obtenerTurnos().stream()
+                .map(turnoMapper::toDTO)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(turnosDTO);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Turno> buscarPorId(@PathVariable Long id){
+    public ResponseEntity<TurnoResponseDTO> buscarPorId(@PathVariable Long id){
         Turno turno = turnoService.obtenerTurno(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Turno con id " + id + " no encontrado"));
-        return ResponseEntity.ok(turno);
+        return ResponseEntity.ok(turnoMapper.toDTO(turno));
     }
 
     @PostMapping()
-    public ResponseEntity<Turno> guardar(@RequestBody Turno turno){
-        validarDatosBasicos(turno);
-        enriquecerTurnoConEntidadesPersistidas(turno);
+    public ResponseEntity<TurnoResponseDTO> guardar(@RequestBody TurnoRequestDTO turnoDTO){
+        validarDatosBasicos(turnoDTO);
+        
+        Odontologo odontologo = odontologoService.obtenerOdontologo(turnoDTO.getOdontologoId())
+                .orElseThrow(() -> new ResourceNotFoundException("El odontólogo con ID " + turnoDTO.getOdontologoId() + " no existe"));
+        
+        Paciente paciente = pacienteService.obtenerPaciente(turnoDTO.getPacienteId())
+                .orElseThrow(() -> new ResourceNotFoundException("El paciente con ID " + turnoDTO.getPacienteId() + " no existe"));
+        
+        Turno turno = turnoMapper.toEntity(turnoDTO, odontologo, paciente);
         Turno turnoGuardado = turnoService.guardarTurno(turno);
-        return ResponseEntity.status(HttpStatus.CREATED).body(turnoGuardado);
+        
+        return ResponseEntity.status(HttpStatus.CREATED).body(turnoMapper.toDTO(turnoGuardado));
     }
 
     @PutMapping()
-    public ResponseEntity<Turno> actualizar(@RequestBody Turno turno){
-        if (turno.getId() == null) {
-            throw new BadRequestException("El id del turno es obligatorio para la actualización");
+    public ResponseEntity<TurnoResponseDTO> actualizar(@RequestBody TurnoRequestDTO turnoDTO, @RequestParam(required = false) Long id){
+        Long turnoId = (id != null) ? id : turnoDTO.getId();
+        
+        if (turnoId == null) {
+            throw new BadRequestException("El id del turno es obligatorio para la actualización. Envíelo como query parameter: ?id=1");
         }
 
-        turnoService.obtenerTurno(turno.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Turno con id " + turno.getId() + " no encontrado"));
+        Turno turno = turnoService.obtenerTurno(turnoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Turno con id " + turnoId + " no encontrado"));
 
-        validarDatosBasicos(turno);
-        enriquecerTurnoConEntidadesPersistidas(turno);
+        validarDatosBasicos(turnoDTO);
+        
+        Odontologo odontologo = odontologoService.obtenerOdontologo(turnoDTO.getOdontologoId())
+                .orElseThrow(() -> new ResourceNotFoundException("El odontólogo con ID " + turnoDTO.getOdontologoId() + " no existe"));
+        
+        Paciente paciente = pacienteService.obtenerPaciente(turnoDTO.getPacienteId())
+                .orElseThrow(() -> new ResourceNotFoundException("El paciente con ID " + turnoDTO.getPacienteId() + " no existe"));
 
+        turnoMapper.updateEntityFromDTO(turno, turnoDTO, odontologo, paciente);
         turnoService.actualizarTurno(turno);
-        return ResponseEntity.ok(turno);
+        
+        return ResponseEntity.ok(turnoMapper.toDTO(turno));
     }
 
     @DeleteMapping("/{id}")
@@ -77,31 +104,18 @@ public class TurnoController {
         return ResponseEntity.ok("Turno eliminado correctamente");
     }
 
-    private void validarDatosBasicos(Turno turno) {
-        if(turno.getFecha() == null){
+    private void validarDatosBasicos(TurnoRequestDTO turnoDTO) {
+        if(turnoDTO.getFecha() == null){
             throw new BadRequestException("La fecha es obligatoria");
         }
-        if(turno.getFecha().isBefore(LocalDateTime.now())){
+        if(turnoDTO.getFecha().isBefore(LocalDateTime.now())){
             throw new ValidationException("No se pueden crear turnos con fechas pasadas");
         }
-        if(turno.getOdontologo() == null || turno.getOdontologo().getId() == null){
+        if(turnoDTO.getOdontologoId() == null){
             throw new BadRequestException("El odontólogo es obligatorio y debe tener un ID");
         }
-        if(turno.getPaciente() == null || turno.getPaciente().getId() == null){
+        if(turnoDTO.getPacienteId() == null){
             throw new BadRequestException("El paciente es obligatorio y debe tener un ID");
         }
-    }
-
-    private void enriquecerTurnoConEntidadesPersistidas(Turno turno) {
-        Long odontologoId = turno.getOdontologo().getId();
-        Odontologo odontologo = odontologoService.obtenerOdontologo(odontologoId)
-                .orElseThrow(() -> new ResourceNotFoundException("El odontólogo con ID " + odontologoId + " no existe"));
-
-        Long pacienteId = turno.getPaciente().getId();
-        Paciente paciente = pacienteService.obtenerPaciente(pacienteId)
-                .orElseThrow(() -> new ResourceNotFoundException("El paciente con ID " + pacienteId + " no existe"));
-
-        turno.setOdontologo(odontologo);
-        turno.setPaciente(paciente);
     }
 }

@@ -119,8 +119,8 @@ window.addEventListener('load', () => {
 
     return {
       fecha,
-      odontologo: { id: Number(odontologoId) },
-      paciente: { id: Number(pacienteId) },
+      odontologoId: Number(odontologoId),
+      pacienteId: Number(pacienteId),
     };
   }
 

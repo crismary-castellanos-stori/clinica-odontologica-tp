@@ -40,8 +40,9 @@ window.addEventListener('load', () => {
       }
 
       const payload = construirPayloadDesdeFormulario();
+      const pacienteId = pacienteActual.id;
       try {
-        const res = await fetch('/paciente', {
+        const res = await fetch(`/paciente?id=${pacienteId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -50,7 +51,7 @@ window.addEventListener('load', () => {
           const text = await res.text();
           throw new Error(text || `Error HTTP ${res.status}`);
         }
-        mostrarMensaje(`Paciente #${payload.id} actualizado.`, false);
+        mostrarMensaje(`Paciente #${pacienteId} actualizado.`, false);
       } catch (err) {
         mostrarMensaje(`No se pudo actualizar: ${err.message}`, true);
       }
@@ -131,14 +132,12 @@ window.addEventListener('load', () => {
     const domicilioNumero = document.querySelector('#paciente_domicilio_numero')?.value.trim();
 
     return {
-      id: pacienteActual.id,
       nombre: document.querySelector('#paciente_nombre')?.value.trim() || '',
       apellido: document.querySelector('#paciente_apellido')?.value.trim() || '',
       email: document.querySelector('#paciente_email')?.value.trim() || '',
       numeroContacto: numeroContacto ? Number(numeroContacto) : null,
       fechaIngreso: document.querySelector('#paciente_fechaIngreso')?.value || null,
       domicilio: {
-        id: pacienteActual.domicilio?.id ?? null,
         calle: document.querySelector('#paciente_domicilio_calle')?.value.trim() || '',
         numero: domicilioNumero ? Number(domicilioNumero) : null,
         localidad: document.querySelector('#paciente_domicilio_localidad')?.value.trim() || '',

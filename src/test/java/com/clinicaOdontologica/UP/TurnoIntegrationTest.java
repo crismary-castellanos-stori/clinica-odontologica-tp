@@ -1,5 +1,6 @@
 package com.clinicaOdontologica.UP;
 
+import com.clinicaOdontologica.UP.dto.TurnoRequestDTO;
 import com.clinicaOdontologica.UP.entity.Domicilio;
 import com.clinicaOdontologica.UP.entity.Odontologo;
 import com.clinicaOdontologica.UP.entity.Paciente;
@@ -21,8 +22,6 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -110,16 +109,10 @@ public class TurnoIntegrationTest {
 
         // Crear turno a través del endpoint
         LocalDateTime fechaFutura = LocalDateTime.now().plusDays(1).plusHours(2);
-        Map<String, Object> turnoRequest = new HashMap<>();
-        turnoRequest.put("fecha", fechaFutura.toString());
-        Map<String, Long> odontologoMap = new HashMap<>();
-        odontologoMap.put("id", odontologoNuevo.getId());
-        turnoRequest.put("odontologo", odontologoMap);
-        Map<String, Long> pacienteMap = new HashMap<>();
-        pacienteMap.put("id", pacienteNuevo.getId());
-        turnoRequest.put("paciente", pacienteMap);
-
-        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        TurnoRequestDTO turnoRequest = new TurnoRequestDTO();
+        turnoRequest.setFecha(fechaFutura);
+        turnoRequest.setOdontologoId(odontologoNuevo.getId());
+        turnoRequest.setPacienteId(pacienteNuevo.getId());
 
         MvcResult respuesta = mockMvc.perform(MockMvcRequestBuilders.post("/turno")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -139,19 +132,13 @@ public class TurnoIntegrationTest {
         cargaDatos();
 
         LocalDateTime nuevaFecha = LocalDateTime.now().plusDays(5).plusHours(3);
-        Map<String, Object> turnoUpdate = new HashMap<>();
-        turnoUpdate.put("id", turno.getId());
-        turnoUpdate.put("fecha", nuevaFecha.toString());
-        Map<String, Long> odontologoMap = new HashMap<>();
-        odontologoMap.put("id", odontologo.getId());
-        turnoUpdate.put("odontologo", odontologoMap);
-        Map<String, Long> pacienteMap = new HashMap<>();
-        pacienteMap.put("id", paciente.getId());
-        turnoUpdate.put("paciente", pacienteMap);
+        TurnoRequestDTO turnoUpdate = new TurnoRequestDTO();
+        turnoUpdate.setId(turno.getId());
+        turnoUpdate.setFecha(nuevaFecha);
+        turnoUpdate.setOdontologoId(odontologo.getId());
+        turnoUpdate.setPacienteId(paciente.getId());
 
-        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
-
-        mockMvc.perform(MockMvcRequestBuilders.put("/turno")
+        mockMvc.perform(MockMvcRequestBuilders.put("/turno?id=" + turno.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(turnoUpdate)))
                 .andDo(MockMvcResultHandlers.print())
@@ -192,14 +179,10 @@ public class TurnoIntegrationTest {
         odontologoNuevo = odontologoService.guardarOdontologo(odontologoNuevo);
 
         LocalDateTime fechaPasada = LocalDateTime.now().minusDays(1);
-        Map<String, Object> turnoRequest = new HashMap<>();
-        turnoRequest.put("fecha", fechaPasada.toString());
-        Map<String, Long> odontologoMap = new HashMap<>();
-        odontologoMap.put("id", odontologoNuevo.getId());
-        turnoRequest.put("odontologo", odontologoMap);
-        Map<String, Long> pacienteMap = new HashMap<>();
-        pacienteMap.put("id", pacienteNuevo.getId());
-        turnoRequest.put("paciente", pacienteMap);
+        TurnoRequestDTO turnoRequest = new TurnoRequestDTO();
+        turnoRequest.setFecha(fechaPasada);
+        turnoRequest.setOdontologoId(odontologoNuevo.getId());
+        turnoRequest.setPacienteId(pacienteNuevo.getId());
 
         mockMvc.perform(MockMvcRequestBuilders.post("/turno")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -213,14 +196,10 @@ public class TurnoIntegrationTest {
     public void crearTurnoSinFecha() throws Exception {
         cargaDatos();
 
-        Map<String, Object> turnoRequest = new HashMap<>();
-        turnoRequest.put("fecha", null);
-        Map<String, Long> odontologoMap = new HashMap<>();
-        odontologoMap.put("id", odontologo.getId());
-        turnoRequest.put("odontologo", odontologoMap);
-        Map<String, Long> pacienteMap = new HashMap<>();
-        pacienteMap.put("id", paciente.getId());
-        turnoRequest.put("paciente", pacienteMap);
+        TurnoRequestDTO turnoRequest = new TurnoRequestDTO();
+        turnoRequest.setFecha(null);
+        turnoRequest.setOdontologoId(odontologo.getId());
+        turnoRequest.setPacienteId(paciente.getId());
 
         mockMvc.perform(MockMvcRequestBuilders.post("/turno")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -235,14 +214,10 @@ public class TurnoIntegrationTest {
         cargaDatos();
 
         LocalDateTime fechaFutura = LocalDateTime.now().plusDays(1).plusHours(2);
-        Map<String, Object> turnoRequest = new HashMap<>();
-        turnoRequest.put("fecha", fechaFutura.toString());
-        Map<String, Long> odontologoMap = new HashMap<>();
-        odontologoMap.put("id", 99999L);
-        turnoRequest.put("odontologo", odontologoMap);
-        Map<String, Long> pacienteMap = new HashMap<>();
-        pacienteMap.put("id", paciente.getId());
-        turnoRequest.put("paciente", pacienteMap);
+        TurnoRequestDTO turnoRequest = new TurnoRequestDTO();
+        turnoRequest.setFecha(fechaFutura);
+        turnoRequest.setOdontologoId(99999L);
+        turnoRequest.setPacienteId(paciente.getId());
 
         mockMvc.perform(MockMvcRequestBuilders.post("/turno")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -257,14 +232,10 @@ public class TurnoIntegrationTest {
         cargaDatos();
 
         LocalDateTime fechaFutura = LocalDateTime.now().plusDays(1).plusHours(2);
-        Map<String, Object> turnoRequest = new HashMap<>();
-        turnoRequest.put("fecha", fechaFutura.toString());
-        Map<String, Long> odontologoMap = new HashMap<>();
-        odontologoMap.put("id", odontologo.getId());
-        turnoRequest.put("odontologo", odontologoMap);
-        Map<String, Long> pacienteMap = new HashMap<>();
-        pacienteMap.put("id", 99999L);
-        turnoRequest.put("paciente", pacienteMap);
+        TurnoRequestDTO turnoRequest = new TurnoRequestDTO();
+        turnoRequest.setFecha(fechaFutura);
+        turnoRequest.setOdontologoId(odontologo.getId());
+        turnoRequest.setPacienteId(99999L);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/turno")
                         .contentType(MediaType.APPLICATION_JSON)
