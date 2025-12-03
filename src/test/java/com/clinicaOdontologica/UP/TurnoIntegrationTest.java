@@ -7,6 +7,7 @@ import com.clinicaOdontologica.UP.entity.Turno;
 import com.clinicaOdontologica.UP.service.OdontologoService;
 import com.clinicaOdontologica.UP.service.PacienteService;
 import com.clinicaOdontologica.UP.service.TurnoService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -40,6 +41,9 @@ public class TurnoIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     private Odontologo odontologo;
     private Paciente paciente;
@@ -197,8 +201,6 @@ public class TurnoIntegrationTest {
         pacienteMap.put("id", pacienteNuevo.getId());
         turnoRequest.put("paciente", pacienteMap);
 
-        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
-
         mockMvc.perform(MockMvcRequestBuilders.post("/turno")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(turnoRequest)))
@@ -219,8 +221,6 @@ public class TurnoIntegrationTest {
         Map<String, Long> pacienteMap = new HashMap<>();
         pacienteMap.put("id", paciente.getId());
         turnoRequest.put("paciente", pacienteMap);
-
-        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
 
         mockMvc.perform(MockMvcRequestBuilders.post("/turno")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -244,8 +244,6 @@ public class TurnoIntegrationTest {
         pacienteMap.put("id", paciente.getId());
         turnoRequest.put("paciente", pacienteMap);
 
-        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
-
         mockMvc.perform(MockMvcRequestBuilders.post("/turno")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(turnoRequest)))
@@ -267,8 +265,6 @@ public class TurnoIntegrationTest {
         Map<String, Long> pacienteMap = new HashMap<>();
         pacienteMap.put("id", 99999L);
         turnoRequest.put("paciente", pacienteMap);
-
-        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
 
         mockMvc.perform(MockMvcRequestBuilders.post("/turno")
                         .contentType(MediaType.APPLICATION_JSON)
