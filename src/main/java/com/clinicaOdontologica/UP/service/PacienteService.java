@@ -11,8 +11,13 @@ import java.util.Optional;
 
 @Service
 public class PacienteService {
+
+    private final PacienteRepository pacienteRepository;
+
     @Autowired
-    private PacienteRepository pacienteRepository;
+    public PacienteService(PacienteRepository pacienteRepository) {
+        this.pacienteRepository = pacienteRepository;
+    }
 
     public Paciente guardarPaciente(Paciente paciente) {
         pacienteRepository.findByEmail(paciente.getEmail())
